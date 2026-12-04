@@ -35,7 +35,11 @@
     background-attachment: fixed, fixed, fixed, local;
   }
   .wrap { max-width: 760px; margin: 0 auto; padding: 0 6px; }
-  header { position: sticky; top:0; z-index:10; background:#F1F4F1EE; backdrop-filter: blur(4px); border-bottom:1px solid var(--border); padding-top:20px; padding-bottom:12px; }
+  header { position: sticky; top:0; z-index:10; background:#F1F4F1EE; backdrop-filter: blur(4px); border-bottom:1px solid var(--border); padding-top:20px; padding-bottom:12px; transition: transform .28s ease; will-change: transform; }
+  .header-top { transition: opacity .2s ease; }
+  header.collapsed .header-top { opacity:0; pointer-events:none; }
+  .refresh-btn { transition: opacity .2s ease; }
+  body.header-collapsed .refresh-btn { opacity:0; pointer-events:none; }
   .eyebrow { display:flex; align-items:center; gap:6px; color:var(--accent); font-size:11px; letter-spacing:.15em; text-transform:uppercase; font-weight:500; margin-bottom:4px; }
   h1 { font-family:'Fraunces',serif; font-size:24px; margin:0; color:var(--ink); font-weight:600; }
   .modes { display:flex; gap:8px; margin-top:14px; }
@@ -118,14 +122,15 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
 </button>
 <div class="wrap">
-  <header>
+  <header id="siteHeader">
+    <div class="header-top" id="headerTop">
     <div class="eyebrow">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 4 8.5 8 10 4-1.5 8-5 8-10V6l-8-4Z"/></svg>
       Μητρώο Ραντεβού &amp; Εξετάσεων
     </div>
     <h1>Ενιαία Βάση Νοσοκομείων</h1>
     <div class="wordmark">nikpe<span class="accent">t</span>ro</div>
-    <div class="app-version" id="appVersion">Έκδοση 1.2 · 04/12/2026</div>
+    <div class="app-version" id="appVersion">Έκδοση 1.3 · 04/12/2026</div>
     <div class="hero">
       <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
         <circle cx="32" cy="32" r="30" fill="#2A4A42"/>
@@ -141,6 +146,7 @@
         <div class="tag">Μαζί, πιο κοντά σε όλους</div>
         <div class="line">Άνθρωποι που βοηθούν ανθρώπους να βρουν ραντεβού, γρήγορα.</div>
       </div>
+    </div>
     </div>
     <div class="searchbox" id="singleSearchBox">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -597,9 +603,45 @@ loadSeedData().then((status) => {
 });
 </script>
 <script>
+// Hide the top part (title, banner) when scrolling down the results, bring it back when
+// scrolling up. The search box stays pinned at the top.
+(function () {
+  const header = document.getElementById("siteHeader");
+  const top = document.getElementById("headerTop");
+  let lastY = window.scrollY, hidden = false, ticking = false;
+  const offset = () => top.offsetHeight + 12; // keep a little space above the search box
+  function setHidden(h) {
+    if (h === hidden) return;
+    hidden = h;
+    header.classList.toggle("collapsed", h);
+    document.body.classList.toggle("header-collapsed", h);
+    header.style.transform = h ? `translateY(-${offset()}px)` : "";
+  }
+  function onScroll() {
+    const y = window.scrollY, dy = y - lastY;
+    if (y <= offset()) setHidden(false);
+    else if (dy > 6) setHidden(true);
+    else if (dy < -6) setHidden(false);
+    if (Math.abs(dy) > 6 || y <= 0) lastY = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  document.getElementById("search").addEventListener("focus", () => setHidden(false));
+})();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    navigator.serviceWorker.register("service-worker.js", { updateViaCache: "none" })
+      .then((reg) => reg.update())
+      .catch(() => {});
+  });
+  // When a new version takes over, reload once so it shows immediately.
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
   });
 }
 </script>
