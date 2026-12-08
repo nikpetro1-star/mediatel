@@ -38,6 +38,9 @@
   header { position: sticky; top:0; z-index:10; background:#F1F4F1EE; backdrop-filter: blur(4px); border-bottom:1px solid var(--border); padding-top:20px; padding-bottom:12px; transition: transform .28s ease; will-change: transform; }
   .header-top { transition: opacity .2s ease; }
   header.collapsed .header-top { opacity:0; pointer-events:none; }
+  header.searching .header-top { display:none; }
+  header.searching { padding-top:12px; }
+  body.searching .refresh-btn { opacity:0; pointer-events:none; }
   .refresh-btn { transition: opacity .2s ease; }
   body.header-collapsed .refresh-btn { opacity:0; pointer-events:none; }
   .eyebrow { display:flex; align-items:center; gap:6px; color:var(--accent); font-size:11px; letter-spacing:.15em; text-transform:uppercase; font-weight:500; margin-bottom:4px; }
@@ -138,10 +141,14 @@
     </div>
     <h1>Ενιαία Βάση Νοσοκομείων</h1>
     <div class="wordmark">nikpe<span class="accent">t</span>ro</div>
-    <div class="app-version" id="appVersion">Έκδοση 2.2 · 07/12/2026</div>
+    <div class="app-version" id="appVersion">Έκδοση 2.3 · 08/12/2026</div>
     <details class="changelog">
       <summary>Τι άλλαξε</summary>
       <div class="changelog-body">
+        <h4>2.3 · 08/12/2026</h4>
+        <ul>
+          <li>Όταν γράφεις στην αναζήτηση, το πάνω μέρος (τίτλος, banner) κρύβεται αυτόματα και μένει μόνο η μπάρα αναζήτησης με τα αποτελέσματα. Όταν σβήσεις την αναζήτηση, ξαναεμφανίζεται.</li>
+        </ul>
         <h4>2.2 · 07/12/2026</h4>
         <ul>
           <li>Γ.Ν. Ξάνθης: κόκκινη προειδοποίηση στα 4 εξειδικευμένα ιατρεία (Γνωματεύσεις, Δερματολογικές συνταγογραφήσεις, Οδοντιατρικές επεμβάσεις, Ορθοπεδικές αλλαγές) και στα 4 ειδικά οφθαλμολογικά (OCT, Βυθού, Γλαύκωμα, Οπτικά πεδία), λόγω λάθος ραντεβού. Οι παλιές περιγραφές αντικαταστάθηκαν.</li>
@@ -696,7 +703,20 @@ loadSeedData().then((status) => {
     document.body.classList.toggle("header-collapsed", h);
     header.style.transform = h ? `translateY(-${offset()}px)` : "";
   }
+  // While something is typed in the search box, the top part stays hidden so the results
+  // get the whole screen; it comes back as soon as the search box is emptied.
+  const searchEl = document.getElementById("search");
+  function syncSearching() {
+    const on = searchEl.value.trim() !== "";
+    header.classList.toggle("searching", on);
+    document.body.classList.toggle("searching", on);
+    if (on) { hidden = false; header.classList.remove("collapsed"); document.body.classList.remove("header-collapsed"); header.style.transform = ""; }
+    lastY = window.scrollY;
+  }
+  searchEl.addEventListener("input", syncSearching);
+  syncSearching();
   function onScroll() {
+    if (header.classList.contains("searching")) { lastY = window.scrollY; ticking = false; return; }
     const y = window.scrollY, dy = y - lastY;
     if (y <= offset()) setHidden(false);
     else if (dy > 6) setHidden(true);
@@ -705,7 +725,7 @@ loadSeedData().then((status) => {
     ticking = false;
   }
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  document.getElementById("search").addEventListener("focus", () => setHidden(false));
+  searchEl.addEventListener("focus", () => { if (!header.classList.contains("searching")) setHidden(false); });
 })();
 
 if ("serviceWorker" in navigator) {
