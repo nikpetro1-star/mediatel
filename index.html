@@ -55,7 +55,14 @@
   .combo-box input { border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px; background:white; }
   .combo-box input:focus { outline:2px solid var(--purple); }
   .searchbox { position:relative; margin-top:10px; }
-  .searchbox input { width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px 10px 34px; font-size:14px; background:white; }
+  .searchbox input { width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px 10px 34px; font-size:16px; background:white; }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  .row-item .h, .row-item .d, .appt-box-body, .warn-box { overflow-wrap:anywhere; word-break:normal; }
+  .detail-card { max-width:100%; overflow-wrap:anywhere; }
+  .mini-brand { display:none; align-items:baseline; gap:8px; margin:0 2px 2px; }
+  header.searching .mini-brand { display:flex; }
+  .mini-brand .wordmark { font-size:22px; margin-top:0; letter-spacing:-0.4px; }
+  .mini-brand .mini-title { font-size:12px; color:var(--muted); font-weight:600; }
   .searchbox input:focus { outline:2px solid var(--ink); }
   .searchbox svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); }
   .hero {
@@ -143,10 +150,16 @@
     </div>
     <h1>Ενιαία Βάση Νοσοκομείων</h1>
     <div class="wordmark">nikpe<span class="accent">t</span>ro</div>
-    <div class="app-version" id="appVersion">Έκδοση 2.9 · 16/12/2026</div>
+    <div class="app-version" id="appVersion">Έκδοση 3.0 · 16/12/2026</div>
     <details class="changelog">
       <summary>Τι άλλαξε</summary>
       <div class="changelog-body">
+        <h4>3.0 · 16/12/2026</h4>
+        <ul>
+          <li>Στην αναζήτηση φαίνεται πλέον πάνω από τη μπάρα το «nikpetro» και ο τίτλος σε μικρό μέγεθος, για να βγαίνουν στα screenshots.</li>
+          <li>iPhone: η σελίδα δεν μεγεθύνεται πια μόνη της όταν πατάς στην αναζήτηση, οπότε τα αποτελέσματα δεν ξεχειλίζουν δεξιά από την οθόνη.</li>
+          <li>Καταχωρήσεις χωρίς νοσοκομείο (π.χ. αντιικά COVID) δεν δείχνουν πια διπλή παύλα «— —».</li>
+        </ul>
         <h4>2.9 · 16/12/2026</h4>
         <ul>
           <li>Μαμάτσειο Κοζάνης: σβήστηκε η παλιά καταχώρηση «Μαγνητική 2461352769».</li>
@@ -264,6 +277,7 @@
       </div>
     </div>
     </div>
+    <div class="mini-brand" aria-hidden="true"><div class="wordmark">nikpe<span class="accent">t</span>ro</div><div class="mini-title">Ενιαία Βάση Νοσοκομείων</div></div>
     <div class="searchbox" id="singleSearchBox">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="search" placeholder="π.χ. Triplex, Ευαγγελισμός, ή και τα δύο μαζί...">
@@ -652,7 +666,7 @@ function render(){
     const secondary = r.exam || "";
     return `
       <div class="row-item${apptTier(r)===1 ? ' appt-row' : ''}${r.cat === 'helpline' ? ' helpline-row' : ''}">
-        <div class="h">${esc(r.hospital || "—")}${secondary ? ` <span class="ex">— ${esc(secondary)}</span>` : ""} ${r.custom ? `<span class="badge" style="background:#F3E9F4;color:#8B4B8C">δικό σου</span>` : ""}${r.cat === "helpline" ? `<span class="badge helpline-badge">📞 Γραμμή βοήθειας</span>` : ""}</div>
+        <div class="h">${r.hospital ? esc(r.hospital) : ""}${secondary ? ` <span class="ex">${r.hospital ? "— " : ""}${esc(secondary)}</span>` : (r.hospital ? "" : "—")} ${r.custom ? `<span class="badge" style="background:#F3E9F4;color:#8B4B8C">δικό σου</span>` : ""}${r.cat === "helpline" ? `<span class="badge helpline-badge">📞 Γραμμή βοήθειας</span>` : ""}</div>
         ${r.warn ? `<div class="warn-box">⚠️ ${esc(r.warn)}</div>` : ""}
         ${r.detail ? `<div class="d">${formatDetail(r.detail)}</div>` : ""}
         ${r.updated ? `<div class="upd">Ενημέρωση: ${esc(r.updated)}</div>` : ""}

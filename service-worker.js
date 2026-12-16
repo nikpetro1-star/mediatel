@@ -1,4 +1,4 @@
-const CACHE_NAME = "hospital-registry-v2.9";
+const CACHE_NAME = "hospital-registry-v3.0";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
